@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f5f2ec" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#13110f" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Gryf – skale i pentatoniki (bas / gitara)</title>
+<style>
+:root{
+  --bg:#f5f2ec; --panel:#fffdf9; --ink:#1e1b17; --muted:#6c6458; --line:#ddd5c8; --chip:#efe9df;
+  --accent:#c2410c; --focus:#2563eb;
+  --wood1:#3b2a1d; --wood2:#2e2117; --fret:#cfc8ba; --nut:#efe7d6; --inlay:rgba(240,230,210,.28);
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#13110f; --panel:#1c1916; --ink:#eee8dd; --muted:#a29a8d; --line:#36302a; --chip:#27221d; }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{padding:20px 24px 4px;max-width:1500px;margin:0 auto}
+h1{font-size:22px;margin:0 0 2px;letter-spacing:-.01em}
+header p{margin:0;color:var(--muted);font-size:14px}
+main{max-width:1500px;margin:0 auto;padding:12px 24px 40px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:14px}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px 14px;align-items:end}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+select,button{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 9px}
+select:focus,button:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+button{cursor:pointer;background:var(--chip)}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.toggles{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:12px;font-size:14px}
+.toggles label{display:flex;align-items:center;gap:6px;cursor:pointer;user-select:none}
+.neckwrap{overflow-x:auto;padding:6px 0 2px;-webkit-overflow-scrolling:touch}
+.neckwrap svg{display:block;margin:0 auto}
+.note{cursor:pointer}
+.note:hover circle{stroke:#fff;stroke-width:2.5}
+.note.flash circle{stroke:#fff;stroke-width:4}
+.legend{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;align-items:center}
+.legend .hint{font-size:12px;color:var(--muted);margin-left:4px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:3px 10px 3px 4px;font-size:13px;background:var(--chip);cursor:pointer;user-select:none}
+.chip .dot{width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700}
+.chip.off{opacity:.35;text-decoration:line-through}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:14px}
+h2{font-size:16px;margin:0 0 8px}
+h3{font-size:14px;margin:14px 0 6px;color:var(--muted)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line)}
+th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+pre.tab{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;overflow-x:auto;font-size:13px;line-height:1.35;margin:6px 0 0}
+.meta{color:var(--muted);font-size:13px}
+.chords{display:flex;flex-wrap:wrap;gap:6px}
+.chords .chip{padding:3px 10px}
+.small{font-size:13px;color:var(--muted)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+a{color:var(--focus)}
+.src li{margin:2px 0}
+footer{max-width:1500px;margin:0 auto;padding:0 24px 30px;color:var(--muted);font-size:12px}
+.pbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.pbar h2{margin:0}
+.pchips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.pchips .chip{flex:none;padding:6px 4px 6px 12px;font-size:14px}
+.pchips .chip.active{border-color:var(--accent);background:var(--panel);font-weight:600}
+.pchips .del{border:0;background:none;padding:0 8px;font-size:18px;line-height:1;color:var(--muted)}
+.controls>*{min-width:0}
+label.f select{width:100%;min-width:0;text-overflow:ellipsis}
+.grid2{grid-template-columns:repeat(auto-fit,minmax(min(380px,100%),1fr))}
+@media (max-width:700px){
+  main{display:flex;flex-direction:column;padding:8px 12px 28px}
+  #neckPanel{order:-2} #presets{order:-1}
+  header{padding:14px 14px 0} h1{font-size:19px} header p{display:none}
+  .panel{padding:12px}
+  .controls{grid-template-columns:1fr 1fr}
+  select,button{padding:10px}
+  footer{padding:0 14px 24px}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Gryf ze skalami — bas i gitara</h1>
+  <p>Wybierz instrument, tonikę i skalę. Każdy dźwięk na gryfie pokazuje wysokość z numerem oktawy. Kliknij dźwięk, żeby go usłyszeć.</p>
+</header>
+<main>
+  <section class="panel" id="presets">
+    <div class="pbar"><h2>Presety</h2><button id="savePreset">+ Zapisz bieżące</button></div>
+    <div class="pchips" id="pchips"></div>
+  </section>
+  <section class="panel">
+    <div class="controls">
+      <label class="f">Instrument<select id="inst"></select></label>
+      <label class="f">Tonika<select id="root"></select></label>
+      <label class="f">Skala<select id="scale"></select></label>
+      <label class="f">Pozycja / wzór<select id="pos"></select></label>
+      <label class="f">Etykiety<select id="label">
+        <option value="pitch">Wysokość z oktawą (np. A1)</option>
+        <option value="name">Nazwa dźwięku (A)</option>
+        <option value="interval">Interwał (1, ♭3, 5…)</option>
+        <option value="fret">Numer progu</option>
+        <option value="none">Bez etykiet</option>
+      </select></label>
+      <label class="f">Pisownia<select id="spell">
+        <option value="auto">Automatyczna</option>
+        <option value="sharp">Krzyżyki (♯)</option>
+        <option value="flat">Bemole (♭)</option>
+      </select></label>
+      <label class="f">Liczba progów<select id="frets">
+        <option>12</option><option>15</option><option>17</option><option>20</option><option>21</option><option>22</option><option>24</option>
+      </select></label>
+    </div>
+    <div class="toggles">
+      <label><input type="checkbox" id="color" checked> Kolory wg interwałów</label>
+      <label><input type="checkbox" id="chroma"> Pokaż pozostałe dźwięki</label>
+      <label><input type="checkbox" id="onlyPos"> Tylko wybrana pozycja</label>
+      <label><input type="checkbox" id="real"> Realistyczne odstępy progów</label>
+      <label><input type="checkbox" id="flip"> Najniższa struna na górze</label>
+      <label><input type="checkbox" id="lefty"> Leworęczny</label>
+    </div>
+  </section>
+
+  <section class="panel" id="neckPanel">
+    <div class="neckwrap"><svg id="neck" role="img" aria-label="Gryf z zaznaczonymi dźwiękami skali"></svg></div>
+    <div class="legend" id="legend"></div>
+    <div class="row" style="margin-top:10px">
+      <button class="primary" id="playScale">▶ Zagraj skalę</button>
+      <button id="stop">■ Stop</button>
+      <span class="small" id="playHint"></span>
+    </div>
+  </section>
+
+  <div class="grid2">
+    <section class="panel" id="info"></section>
+    <section class="panel" id="posInfo"></section>
+  </div>
+  <section class="panel" id="chordInfo"></section>
+
+  <section class="panel">
+    <h2>Źródła wzorów skal</h2>
+    <ul class="src small">
+      <li><a href="https://bassguitarscales.org/" target="_blank" rel="noopener">bassguitarscales.org</a> — zestaw skal: durowa, molowa naturalna, harmoniczna, melodyczna, pentatonika durowa, pentatonika molowa, bluesowa.</li>
+      <li><a href="https://en.wikipedia.org/wiki/Pentatonic_scale" target="_blank" rel="noopener">Wikipedia: Pentatonic scale</a> — pięć trybów pentatoniki (gōng, shāng, jué, zhǐ, yǔ) i ich nazwy zachodnie.</li>
+      <li><a href="https://en.wikipedia.org/wiki/Blues_scale" target="_blank" rel="noopener">Wikipedia: Blues scale</a> — skala bluesowa molowa (1 ♭3 4 ♭5 5 ♭7) i durowa (1 2 ♭3 3 5 6).</li>
+      <li><a href="https://www.jazz-guitar-licks.com/pages/guitar-scales-modes/pentatonic-scales/the-dominant-pentatonic-scale-guitar-lesson-diagrams-and-charts.html" target="_blank" rel="noopener">jazz-guitar-licks.com: Dominant pentatonic</a> — pentatonika dominantowa 1 2 3 5 ♭7.</li>
+      <li>Wikipedia: <a href="https://en.wikipedia.org/wiki/In_scale" target="_blank" rel="noopener">In scale</a>, <a href="https://en.wikipedia.org/wiki/Insen_scale" target="_blank" rel="noopener">Insen scale</a>, <a href="https://en.wikipedia.com/wiki/Iwato" target="_blank" rel="noopener">Iwato scale</a>, <a href="https://en.wikipedia.org/wiki/Hiraj%C5%8Dshi_scale" target="_blank" rel="noopener">Hirajōshi scale</a>, <a href="https://en.wikipedia.com/wiki/Yo_scale" target="_blank" rel="noopener">Yo scale</a> — skale japońskie.</li>
+    </ul>
+  </section>
+</main>
+<footer>Strój standardowy, równomiernie temperowany, A4 = 440 Hz. Oktawy w notacji naukowej (C4 = środkowe C). Bas brzmi oktawę niżej niż zapis nutowy — tu pokazane są rzeczywiste wysokości brzmiące.</footer>
+
+<script>
+"use strict";
+/* ============ DANE ============ */
+const INSTRUMENTS = {
+  bass4:   {name:"Bas 4-strunowy (E A D G)",        tuning:[28,33,38,43],          frets:24},
+  bass4d:  {name:"Bas 4-strunowy, drop D (D A D G)", tuning:[26,33,38,43],          frets:24},
+  bass5:   {name:"Bas 5-strunowy (B E A D G)",      tuning:[23,28,33,38,43],       frets:24},
+  bass6:   {name:"Bas 6-strunowy (B E A D G C)",    tuning:[23,28,33,38,43,48],    frets:24},
+  guitar6: {name:"Gitara 6-strunowa (E A D G B E)", tuning:[40,45,50,55,59,64],    frets:22},
+  guitar6d:{name:"Gitara 6-strunowa, drop D",       tuning:[38,45,50,55,59,64],    frets:22},
+};
+
+const W = "https://en.wikipedia.org/wiki/";
+const SCALES = [
+  // --- bassguitarscales.org ---
+  {id:"minor-pentatonic", group:"Z bassguitarscales.org", name:"Pentatonika molowa", en:"Minor Pentatonic",
+   degs:["1","b3","4","5","b7"],
+   desc:"Pięć dźwięków bez półtonów. Tryb 5 (yǔ 羽) pentatoniki durowej — te same dźwięki co pentatonika durowa o tercję małą wyżej.",
+   src:[["bassguitarscales.org","https://bassguitarscales.org/"],["Wikipedia","https://en.wikipedia.org/wiki/Pentatonic_scale"]]},
+  {id:"major-pentatonic", group:"Z bassguitarscales.org", name:"Pentatonika durowa", en:"Major Pentatonic",
+   degs:["1","2","3","5","6"],
+   desc:"Skala durowa bez 4. i 7. stopnia. Tryb 1 (gōng 宮) pentatoniki.",
+   src:[["bassguitarscales.org","https://bassguitarscales.org/"],["Wikipedia","https://en.wikipedia.org/wiki/Pentatonic_scale"]]},
+  {id:"blues", group:"Z bassguitarscales.org", name:"Skala bluesowa (molowa)", en:"Blues Scale",
+   degs:["1","b3","4","b5","5","b7"], parent:"minor-pentatonic",
+   desc:"Pentatonika molowa z dodaną „blue note” ♭5. Sześć dźwięków (heksatonika).",
+   src:[["bassguitarscales.org","https://bassguitarscales.org/"],["Wikipedia","https://en.wikipedia.org/wiki/Blues_scale"]]},
+  {id:"major", group:"Z bassguitarscales.org", name:"Skala durowa (jońska)", en:"Major Scale",
+   degs:["1","2","3","4","5","6","7"], desc:"Podstawowa skala diatoniczna.",
+   src:[["bassguitarscales.org","https://bassguitarscales.org/"]]},
+  {id:"natural-minor", group:"Z bassguitarscales.org", name:"Molowa naturalna (eolska)", en:"Natural Minor",
+   degs:["1","2","b3","4","5","b6","b7"], desc:"Te same dźwięki co skala durowa o tercję małą wyżej.",
+   src:[["bassguitarscales.org","https://bassguitarscales.org/"]]},
+  {id:"harmonic-minor", group:"Z bassguitarscales.org", name:"Molowa harmoniczna", en:"Harmonic Minor",
+   degs:["1","2","b3","4","5","b6","7"], desc:"Molowa naturalna z podwyższonym 7. stopniem (dźwięk prowadzący).",
+   src:[["bassguitarscales.org","https://bassguitarscales.org/"]]},
+  {id:"melodic-minor", group:"Z bassguitarscales.org", name:"Molowa melodyczna (wznosząca)", en:"Melodic Minor",
+   degs:["1","2","b3","4","5","6","7"], desc:"Molowa z podwyższonym 6. i 7. stopniem (wersja „jazzowa”, taka sama w górę i w dół).",
+   src:[["bassguitarscales.org","https://bassguitarscales.org/"]]},
+
+  // --- tryby pentatoniki ---
+  {id:"egyptian", group:"Tryby pentatoniki (Wikipedia)", name:"Pentatonika zawieszona / egipska", en:"Suspended, Egyptian",
+   degs:["1","2","4","5","b7"],
+   desc:"Tryb 2 pentatoniki (shāng 商). Brak tercji — brzmi „sus”. W muzyce indyjskiej odpowiada ragom Megh / Madhyamavati.",
+   src:[["Wikipedia","https://en.wikipedia.org/wiki/Pentatonic_scale"]]},
+  {id:"blues-minor-pent", group:"Tryby pentatoniki (Wikipedia)", name:"Blues minor / Man Gong", en:"Blues minor, Man Gong",
+   degs:["1","b3","4","b6","b7"],
+   desc:"Tryb 3 pentatoniki (jué 角). Odpowiada radze Malkauns (hindustańska) / Hindolam (karnatycka).",
+   src:[["Wikipedia","https://en.wikipedia.org/wiki/Pentatonic_scale"]]},
+  {id:"blues-major-pent", group:"Tryby pentatoniki (Wikipedia)", name:"Blues major / Ritsusen / Yo", en:"Blues major, Ritsusen, Yo",
+   degs:["1","2","4","5","6"],
+   desc:"Tryb 4 pentatoniki (zhǐ 徵). W Japonii skala yo (anhemitoniczna, „jasna”). Odpowiada radze Durga.",
+   src:[["Wikipedia","https://en.wikipedia.org/wiki/Pentatonic_scale"],["Wikipedia: Yo scale","https://en.wikipedia.com/wiki/Yo_scale"]]},
+
+  // --- jazz / blues ---
+  {id:"dominant-pent", group:"Jazz i blues", name:"Pentatonika dominantowa", en:"Dominant Pentatonic",
+   degs:["1","2","3","5","b7"],
+   desc:"Arpeggio akordu dominantowego 9 (1 3 5 ♭7 9). Używana na akordach dominantowych. Uwaga: część autorów (np. Premier Guitar) nazywa tak inną skalę: 1 3 4 5 ♭7.",
+   src:[["jazz-guitar-licks.com","https://www.jazz-guitar-licks.com/pages/guitar-scales-modes/pentatonic-scales/the-dominant-pentatonic-scale-guitar-lesson-diagrams-and-charts.html"]]},
+  {id:"major-blues", group:"Jazz i blues", name:"Skala bluesowa durowa", en:"Major Blues",
+   degs:["1","2","b3","3","5","6"], parent:"major-pentatonic",
+   desc:"Pentatonika durowa z dodaną ♭3 jako dźwiękiem przejściowym do 3.",
+   src:[["Wikipedia","https://en.wikipedia.org/wiki/Blues_scale"]]},
+
+  // --- japońskie ---
+  {id:"in", group:"Japońskie (hemitoniczne)", name:"In / Miyako-bushi", en:"In scale (Sakura)",
+   degs:["1","b2","4","5","b6"],
+   desc:"Skala muzyki koto i shamisenu, zwana też „Sakura pentatonic” od pieśni Sakura Sakura.",
+   src:[["Wikipedia","https://en.wikipedia.org/wiki/In_scale"]]},
+  {id:"insen", group:"Japońskie (hemitoniczne)", name:"Insen", en:"Insen",
+   degs:["1","b2","4","5","b7"],
+   desc:"Różni się od hirajōshi jednym dźwiękiem; te same dźwięki co akord 7sus♭9 (frygijski).",
+   src:[["Wikipedia","https://en.wikipedia.org/wiki/Insen_scale"]]},
+  {id:"iwato", group:"Japońskie (hemitoniczne)", name:"Iwato", en:"Iwato",
+   degs:["1","b2","4","b5","b7"],
+   desc:"Lokrycka bez 3 i 6. Używana w muzyce na koto; tryb skali hirajōshi.",
+   src:[["Wikipedia","https://en.wikipedia.com/wiki/Iwato"]]},
+  {id:"hirajoshi", group:"Japońskie (hemitoniczne)", name:"Hirajōshi (wg Kostki i Payne’a)", en:"Hirajoshi",
+   degs:["1","2","b3","5","b6"],
+   desc:"Strój koto (Yatsuhashi Kengyō). Definicje różnią się między autorami: Burrows podaje 1 3 ♯4 5 7, Sachs i Slonimsky 1 ♭2 4 ♭5 ♭7 (= Iwato). Tu wersja Kostki & Payne’a / Speeda, najczęstsza u gitarzystów.",
+   src:[["Wikipedia","https://en.wikipedia.org/wiki/Hiraj%C5%8Dshi_scale"]]},
+];
+const SCALE_BY_ID = Object.fromEntries(SCALES.map(s=>[s.id,s]));
+
+const LETTERS = ["C","D","E","F","G","A","B"];
+const LETTER_PC = {C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+const MAJ_SEMI = {1:0,2:2,3:4,4:5,5:7,6:9,7:11};
+const INTERVAL_PL = {"1":"pryma","b2":"sekunda mała","2":"sekunda wielka","b3":"tercja mała","3":"tercja wielka",
+  "4":"kwarta czysta","#4":"kwarta zwiększona","b5":"kwinta zmniejszona","5":"kwinta czysta","#5":"kwinta zwiększona",
+  "b6":"seksta mała","6":"seksta wielka","bb7":"septyma zmniejszona","b7":"septyma mała","7":"septyma wielka"};
+const ROOT_LABELS = ["C","C♯ / D♭","D","E♭ / D♯","E","F","F♯ / G♭","G","A♭ / G♯","A","B♭ / A♯","B"];
+const DEFAULT_ACC = {1:1,3:-1,6:1,8:-1,10:-1};
+
+// kolory wg odległości od toniki (półtony)
+const COLORS = {0:"#e0533a",1:"#8b6fe0",2:"#8b6fe0",3:"#3d86e0",4:"#3d86e0",5:"#1fa08f",6:"#7d8796",
+  7:"#2f9e4b",8:"#e39a2d",9:"#e39a2d",10:"#d24f92",11:"#d24f92"};
+
+/* ============ TEORIA ============ */
+const mod = (a,n)=>((a%n)+n)%n;
+function parseDeg(d){
+  let acc=0, s=d;
+  while(s[0]==="b"){acc--; s=s.slice(1);} while(s[0]==="#"){acc++; s=s.slice(1);}
+  const n=parseInt(s,10); return {n, acc, semi:MAJ_SEMI[n]+acc, raw:d};
+}
+function accStr(a){ return a===0?"":a===1?"♯":a===-1?"♭":a===2?"𝄪":a===-2?"𝄫":(a>0?"♯".repeat(a):"♭".repeat(-a)); }
+function degStr(d){ return d.replace(/b/g,"♭").replace(/#/g,"♯"); }
+function spellWith(rootLetter, rootAcc, degs){
+  const li0 = LETTERS.indexOf(rootLetter), rootPc = mod(LETTER_PC[rootLetter]+rootAcc,12);
+  return degs.map(p=>{
+    const L = LETTERS[(li0+p.n-1)%7]; const pc = mod(rootPc+p.semi,12);
+    let acc = mod(pc-LETTER_PC[L],12); if(acc>6) acc-=12;
+    return {deg:p.raw, semi:p.semi, letter:L, acc, pc, name:L+accStr(acc)};
+  });
+}
+function spellingCost(notes){ return notes.reduce((c,n)=>c+Math.abs(n.acc)+(Math.abs(n.acc)>1?10:0),0); }
+function buildModel(scaleId, rootPc, spell){
+  const sc = SCALE_BY_ID[scaleId]; const degs = sc.degs.map(parseDeg);
+  // kandydaci pisowni toniki
+  const cands = [];
+  for(const L of LETTERS){ let a = mod(rootPc-LETTER_PC[L],12); if(a>6) a-=12; if(Math.abs(a)<=1) cands.push({L,a}); }
+  let pool = cands.some(c=>c.a===0) ? cands.filter(c=>c.a===0) : cands;
+  if(spell==="sharp" && pool.some(c=>c.a>0)) pool = pool.filter(c=>c.a>=0);
+  if(spell==="flat"  && pool.some(c=>c.a<0)) pool = pool.filter(c=>c.a<=0);
+  let best=null;
+  for(const c of pool){
+    const notes = spellWith(c.L,c.a,degs); const cost = spellingCost(notes);
+    const pref = (DEFAULT_ACC[rootPc]===c.a)?0:0.5;
+    if(!best || cost+pref < best.score) best = {notes, score:cost+pref};
+  }
+  const notes = best.notes;
+  const pcIdx = new Map(notes.map((n,i)=>[n.pc,i]));
+  return {scale:sc, rootPc, notes, semis:notes.map(n=>n.semi), pcIdx};
+}
+function pitchName(m, midi){
+  const i = m.pcIdx.get(mod(midi,12));
+  if(i===undefined) return plainName(midi);
+  const n = m.notes[i]; const oct = Math.floor((midi - n.acc)/12)-1;
+  return n.name+oct;
+}
+const SHARP_NAMES=["C","C♯","D","D♯","E","F","F♯","G","G♯","A","A♯","B"];
+const FLAT_NAMES =["C","D♭","D","E♭","E","F","G♭","G","A♭","A","B♭","B"];
+function plainName(midi, withOct=true){
+  const nm = (state.spell==="flat"?FLAT_NAMES:SHARP_NAMES)[mod(midi,12)];
+  return withOct ? nm+(Math.floor(midi/12)-1) : nm;
+}
+const freq = midi => 440*Math.pow(2,(midi-69)/12);
+
+/* ---- pozycje / wzory ---- */
+function boxNps(m, tuning, k, nps){
+  const n=m.semis.length, low=tuning[0];
+  const rootFret = mod(m.rootPc-low,12);
+  let startFret = mod(rootFret+m.semis[k],12);
+  let midi = low+startFret, deg=k, notes=[];
+  for(let s=0;s<tuning.length;s++){
+    for(let j=0;j<nps;j++){
+      notes.push({s, f:midi-tuning[s], midi, deg});
+      const nd=(deg+1)%n; let step = mod(m.semis[nd]-m.semis[deg],12); if(step===0) step=12;
+      midi+=step; deg=nd;
+    }
+  }
+  const minF = Math.min(...notes.map(x=>x.f));
+  if(minF<0) notes.forEach(x=>{x.f+=12; x.midi+=12;});
+  return notes;
+}
+function windowBox(m, tuning, parentBox){
+  const lo=Math.min(...parentBox.map(x=>x.f)), hi=Math.max(...parentBox.map(x=>x.f));
+  const notes=[];
+  for(let s=0;s<tuning.length;s++) for(let f=lo;f<=hi;f++){
+    const midi=tuning[s]+f, i=m.pcIdx.get(mod(midi,12));
+    if(i!==undefined) notes.push({s,f,midi,deg:i});
+  }
+  return notes;
+}
+function computePositions(m, tuning){
+  const n = m.semis.length;
+  if(n===5||n===7){
+    const nps = n===5?2:3;
+    return m.semis.map((_,k)=>({k, notes:boxNps(m,tuning,k,nps), kind:`${nps} dźwięki na strunę`}));
+  }
+  if(m.scale.parent){
+    const pm = buildModel(m.scale.parent, m.rootPc, state.spell);
+    return pm.semis.map((_,k)=>{
+      const pb = boxNps(pm,tuning,k,2);
+      const startNote = pm.notes[k];
+      const idx = m.notes.findIndex(x=>x.pc===startNote.pc);
+      return {k:idx, notes:windowBox(m,tuning,pb), kind:`na bazie pozycji ${k+1} skali „${SCALE_BY_ID[m.scale.parent].name}”`};
+    });
+  }
+  return [];
+}
+function ascendingSeq(notes){
+  const sorted=[...notes].sort((a,b)=>a.s-b.s||a.f-b.f); const out=[]; let last=-1;
+  for(const x of sorted){ if(x.midi>last){ out.push(x); last=x.midi; } }
+  return out;
+}
+
+/* ---- akordy ---- */
+const TRIADS=[{q:"",iv:[4,7]},{q:"m",iv:[3,7]},{q:"°",iv:[3,6]},{q:"+",iv:[4,8]},{q:"sus2",iv:[2,7]},{q:"sus4",iv:[5,7]}];
+const FOURS=[{q:"maj7",iv:[4,7,11]},{q:"7",iv:[4,7,10]},{q:"m7",iv:[3,7,10]},{q:"m7♭5",iv:[3,6,10]},{q:"°7",iv:[3,6,9]},
+  {q:"m(maj7)",iv:[3,7,11]},{q:"maj7♯5",iv:[4,8,11]},{q:"6",iv:[4,7,9]},{q:"m6",iv:[3,7,9]},{q:"7sus4",iv:[5,7,10]}];
+function chordQuality(ivs, table){ const key=ivs.join(","); const t=table.find(c=>c.iv.join(",")===key); return t?t.q:null; }
+const ROMAN=["I","II","III","IV","V","VI","VII"];
+
+/* ============ STAN ============ */
+const state = {inst:"guitar6", root:9, scale:"minor-pentatonic", pos:0, label:"pitch", spell:"auto", frets:22,
+  color:true, chroma:false, onlyPos:false, real:false, flip:false, lefty:false, hidden:new Set()};
+const BOOL_KEYS=["color","chroma","onlyPos","real","flip","lefty"];
+
+const LS_STATE="gryf-skale:state";
+function readHash(){ readParams(location.hash.slice(1)); }
+function readParams(s){
+  const h=new URLSearchParams(s);
+  if(h.has("hid")) state.hidden=new Set(h.get("hid").split(",").filter(Boolean));
+  if(INSTRUMENTS[h.get("inst")]) state.inst=h.get("inst");
+  if(h.has("root")){ const r=parseInt(h.get("root"),10); if(r>=0&&r<12) state.root=r; }
+  if(SCALE_BY_ID[h.get("scale")]) state.scale=h.get("scale");
+  if(h.has("pos")) state.pos=parseInt(h.get("pos"),10)||0;
+  if(["pitch","name","interval","fret","none"].includes(h.get("label"))) state.label=h.get("label");
+  if(["auto","sharp","flat"].includes(h.get("spell"))) state.spell=h.get("spell");
+  if(h.has("frets")){ const f=parseInt(h.get("frets"),10); if(f>=12&&f<=24) state.frets=f; }
+  for(const k of BOOL_KEYS) if(h.has(k)) state[k]=h.get(k)==="1";
+}
+function stateQuery(){
+  const h=new URLSearchParams({inst:state.inst,root:state.root,scale:state.scale,pos:state.pos,label:state.label,spell:state.spell,frets:state.frets,hid:[...state.hidden].sort().join(",")});
+  for(const k of BOOL_KEYS) h.set(k,state[k]?"1":"0");
+  return h.toString();
+}
+function writeHash(){
+  const q=stateQuery();
+  history.replaceState(null,"","#"+q);
+  try{ localStorage.setItem(LS_STATE,q); }catch(e){}
+  renderPresets();
+}
+
+/* ============ UI ============ */
+const $=s=>document.querySelector(s);
+const SVGNS="http://www.w3.org/2000/svg";
+function el(tag, attrs={}, parent){ const e=document.createElementNS(SVGNS,tag);
+  for(const k in attrs){ const v=attrs[k]; if(typeof v==="string" && v.startsWith("var(")) e.style.setProperty(k,v); else e.setAttribute(k,v); }
+  if(parent) parent.appendChild(e); return e; }
+function textColor(hex){ const r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16);
+  return (0.299*r+0.587*g+0.114*b)>165?"#1e1b17":"#ffffff"; }
+function esc(s){ return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+
+function initControls(){
+  const inst=$("#inst"); for(const k in INSTRUMENTS) inst.add(new Option(INSTRUMENTS[k].name,k));
+  const root=$("#root"); ROOT_LABELS.forEach((l,i)=>root.add(new Option(l,i)));
+  const sc=$("#scale"); const groups={};
+  for(const s of SCALES){ if(!groups[s.group]){ groups[s.group]=document.createElement("optgroup"); groups[s.group].label=s.group; sc.appendChild(groups[s.group]); }
+    groups[s.group].appendChild(new Option(`${s.name} — ${s.degs.map(degStr).join(" ")}`, s.id)); }
+  inst.value=state.inst; root.value=state.root; sc.value=state.scale; $("#label").value=state.label; $("#spell").value=state.spell; $("#frets").value=state.frets;
+  for(const k of BOOL_KEYS) $("#"+k).checked=state[k];
+
+  inst.onchange=()=>{ state.inst=inst.value; state.frets=INSTRUMENTS[state.inst].frets; $("#frets").value=state.frets; render(); };
+  root.onchange=()=>{ state.root=+root.value; render(); };
+  sc.onchange=()=>{ state.scale=sc.value; state.pos=0; state.hidden.clear(); render(); };
+  $("#pos").onchange=e=>{ state.pos=+e.target.value; render(); };
+  $("#label").onchange=e=>{ state.label=e.target.value; render(); };
+  $("#spell").onchange=e=>{ state.spell=e.target.value; render(); };
+  $("#frets").onchange=e=>{ state.frets=+e.target.value; render(); };
+  for(const k of BOOL_KEYS) $("#"+k).onchange=e=>{ state[k]=e.target.checked; render(); };
+  $("#playScale").onclick=playCurrent;
+  $("#stop").onclick=stopAll;
+}
+
+let current = {}; // ostatnio wyrenderowany model
+
+function render(){
+  const inst=INSTRUMENTS[state.inst], tuning=inst.tuning, nS=tuning.length, frets=state.frets;
+  const m=buildModel(state.scale,state.root,state.spell);
+  const positions=computePositions(m,tuning);
+  if(state.pos>positions.length) state.pos=0;
+  // pozycje w select
+  const posSel=$("#pos"); posSel.innerHTML=""; posSel.add(new Option("Cały gryf",0));
+  positions.forEach((p,i)=>{ const minF=Math.min(...p.notes.map(x=>x.f)), maxF=Math.max(...p.notes.map(x=>x.f));
+    const startNote = m.notes[p.k] || m.notes[0];
+    posSel.add(new Option(`Pozycja ${i+1}: od ${startNote.name} (${degStr(startNote.deg)}), progi ${minF}–${maxF}`, i+1)); });
+  posSel.value=state.pos;
+  const pos = state.pos? positions[state.pos-1] : null;
+  // klucze pozycji (+ kopia o oktawę wyżej)
+  const boxKeys=new Set(); const boxRanges=[];
+  if(pos){
+    const minF=Math.min(...pos.notes.map(x=>x.f)), maxF=Math.max(...pos.notes.map(x=>x.f));
+    for(const sh of [0,12,-12]){
+      if(minF+sh<0 || maxF+sh>frets) continue;
+      pos.notes.forEach(x=>boxKeys.add(`${x.s}:${x.f+sh}`)); boxRanges.push([minF+sh,maxF+sh]);
+    }
+  }
+  current={m,positions,pos,tuning};
+
+  /* ---- geometria ---- */
+  const labelW=34, openW=48, fw=state.real?72:58, gap=state.inst.startsWith("bass")?40:36, top=26, bottom=34;
+  const neckW = frets*fw;
+  const totalW = labelW+openW+neckW+16, H = top+(nS-1)*gap+bottom+14;
+  const x0 = labelW+openW;
+  const span = 1-Math.pow(2,-frets/12);
+  const fretX = f => state.real ? x0 + neckW*(1-Math.pow(2,-f/12))/span : x0+f*fw;
+  const X = x => state.lefty ? totalW-x : x;
+  const noteX = f => f===0 ? x0-openW/2+4 : (fretX(f-1)+fretX(f))/2;
+  const Y = s => top + (state.flip ? s : (nS-1-s))*gap;
+  const svg=$("#neck"); svg.innerHTML="";
+  svg.setAttribute("viewBox",`0 0 ${totalW} ${H}`); svg.style.width="100%"; svg.style.minWidth=Math.round(totalW*0.75)+"px"; svg.style.height="auto";
+
+  const defs=el("defs",{},svg);
+  const lg=el("linearGradient",{id:"wood",x1:"0",y1:"0",x2:"0",y2:"1"},defs);
+  el("stop",{offset:"0","stop-color":"#45311f"},lg); el("stop",{offset:"1","stop-color":"#2c2016"},lg);
+
+  const yTop=Y(state.flip?0:nS-1)-gap/2, yBot=Y(state.flip?nS-1:0)+gap/2;
+  const nx1=X(x0), nx2=X(fretX(frets));
+  el("rect",{x:Math.min(nx1,nx2),y:yTop,width:Math.abs(nx2-nx1),height:yBot-yTop,fill:"url(#wood)",rx:3},svg);
+
+  // podświetlenie pozycji
+  for(const [a,b] of boxRanges){
+    const xa = a===0 ? x0-openW+6 : fretX(a-1), xb=fretX(b);
+    const L=Math.min(X(xa),X(xb)), R=Math.max(X(xa),X(xb));
+    el("rect",{x:L-1,y:yTop-6,width:R-L+2,height:yBot-yTop+12,rx:8,fill:"rgba(255,196,120,.13)",stroke:"rgba(255,196,120,.55)","stroke-width":1.5},svg);
+  }
+  // wkładki
+  const midY=(yTop+yBot)/2;
+  for(const f of [3,5,7,9,15,17,19,21]) if(f<=frets) el("circle",{cx:X(noteX(f)),cy:midY,r:6,fill:"var(--inlay)"},svg);
+  for(const f of [12,24]) if(f<=frets){ const d=(yBot-yTop)/4; el("circle",{cx:X(noteX(f)),cy:midY-d,r:6,fill:"var(--inlay)"},svg); el("circle",{cx:X(noteX(f)),cy:midY+d,r:6,fill:"var(--inlay)"},svg); }
+  // progi
+  for(let f=1;f<=frets;f++) el("line",{x1:X(fretX(f)),x2:X(fretX(f)),y1:yTop,y2:yBot,stroke:"var(--fret)","stroke-width":2},svg);
+  el("rect",{x:X(x0)-(state.lefty?0:5),y:yTop-1,width:5,height:yBot-yTop+2,fill:"var(--nut)"},svg);
+  // numery progów
+  for(let f=0;f<=frets;f++){
+    const strong=[3,5,7,9,12,15,17,19,21,24].includes(f)||f===0;
+    el("text",{x:X(noteX(f)),y:yBot+20,"text-anchor":"middle","font-size":12,fill:strong?"var(--ink)":"var(--muted)","font-weight":strong?700:400},svg).textContent=f;
+  }
+  // struny + nazwy
+  const openNames=tuning.map(t=>plainName(t,false));
+  const dup=openNames.map((n,i)=>openNames.indexOf(n)!==i);
+  tuning.forEach((t,s)=>{
+    const y=Y(s), th = 1 + (nS-1-s)*(state.inst.startsWith("bass")?0.55:0.35);
+    el("line",{x1:X(x0-openW+4),x2:X(fretX(frets)),y1:y,y2:y,stroke:"#d6cdbd","stroke-width":th,opacity:.9},svg);
+    el("text",{x:X(labelW/2),y:y+4,"text-anchor":"middle","font-size":13,"font-weight":700,fill:"var(--muted)"},svg).textContent = dup[s]?openNames[s].toLowerCase():openNames[s];
+  });
+
+  // dźwięki
+  for(let s=0;s<nS;s++){
+    for(let f=0;f<=frets;f++){
+      const midi=tuning[s]+f, pc=mod(midi,12), idx=m.pcIdx.get(pc);
+      const cx=X(noteX(f)), cy=Y(s);
+      if(idx===undefined){
+        if(state.chroma){
+          const t=el("text",{x:cx,y:cy+3.5,"text-anchor":"middle","font-size":9.5,fill:"rgba(240,230,210,.5)"},svg);
+          t.textContent = state.label==="fret"?f: state.label==="none"?"·": plainName(midi, state.label==="pitch");
+        }
+        continue;
+      }
+      const n=m.notes[idx];
+      if(state.hidden.has(n.deg)) continue;
+      const inBox = !pos || boxKeys.has(`${s}:${f}`);
+      if(!inBox && state.onlyPos) continue;
+      const isRoot = n.semi===0;
+      const fill = state.color ? COLORS[mod(n.semi,12)] : (isRoot?COLORS[0]:"#ece4d4");
+      const g=el("g",{class:"note","data-key":`${s}:${f}`,opacity:inBox?1:.2},svg);
+      el("circle",{cx,cy,r:isRoot?15:13.5,fill,stroke:isRoot?"#fff":"rgba(0,0,0,.25)","stroke-width":isRoot?2:1},g);
+      let lab="";
+      if(state.label==="pitch") lab=pitchName(m,midi);
+      else if(state.label==="name") lab=n.name;
+      else if(state.label==="interval") lab=degStr(n.deg);
+      else if(state.label==="fret") lab=String(f);
+      if(lab){ el("text",{x:cx,y:cy+(lab.length>3?3.5:4),"text-anchor":"middle","font-size":lab.length>3?9.5:11,"font-weight":700,fill:textColor(fill),"pointer-events":"none"},g).textContent=lab; }
+      const tt=el("title",{},g);
+      tt.textContent=`${pitchName(m,midi)} · ${degStr(n.deg)} (${INTERVAL_PL[n.deg]||""}) · struna ${openNames[s]}, próg ${f} · ${freq(midi).toFixed(1)} Hz`;
+      g.addEventListener("click",()=>{ pluck(midi); flash(`${s}:${f}`); });
+    }
+  }
+
+  renderLegend(m); renderInfo(m); renderPosInfo(m,positions,pos,tuning,openNames,dup); renderChords(m);
+  $("#playHint").textContent = pos ? `Pozycja ${state.pos} w górę i w dół` : `Cała skala na ${INSTRUMENTS[state.inst].name.split(" (")[0].toLowerCase()}: ${plainName(Math.min(...tuning))} → ${plainName(Math.max(...tuning)+frets)}, w górę i w dół`;
+  scrollToPos(svg,boxRanges,x0,openW,fretX,X,totalW);
+  writeHash();
+}
+
+let lastPosKey="";
+function scrollToPos(svg,boxRanges,x0,openW,fretX,X,totalW){
+  const key=[state.inst,state.root,state.scale,state.pos,state.lefty,state.frets].join();
+  if(key===lastPosKey) return; lastPosKey=key;
+  const wrap=$(".neckwrap");
+  if(!boxRanges.length){ wrap.scrollLeft=state.lefty?wrap.scrollWidth:0; return; }
+  const [a,b]=boxRanges[0];
+  const xa=a===0?x0-openW+6:fretX(a-1), xb=fretX(b);
+  const L=Math.min(X(xa),X(xb));
+  wrap.scrollLeft=Math.max(0,L*svg.getBoundingClientRect().width/totalW-24);
+}
+
+function renderLegend(m){
+  const L=$("#legend"); L.innerHTML="";
+  m.notes.forEach(n=>{
+    const fill=state.color?COLORS[mod(n.semi,12)]:(n.semi===0?COLORS[0]:"#ece4d4");
+    const c=document.createElement("span"); c.className="chip"+(state.hidden.has(n.deg)?" off":"");
+    c.innerHTML=`<span class="dot" style="background:${fill};color:${textColor(fill)}">${esc(degStr(n.deg))}</span>${esc(n.name)}`;
+    c.title=`${INTERVAL_PL[n.deg]||""} — kliknij, aby ukryć/pokazać`;
+    c.onclick=()=>{ state.hidden.has(n.deg)?state.hidden.delete(n.deg):state.hidden.add(n.deg); render(); };
+    L.appendChild(c);
+  });
+  const h=document.createElement("span"); h.className="hint"; h.textContent="Kliknij stopień, by go ukryć (np. zostaw tylko 1 i 5)."; L.appendChild(h);
+}
+
+function renderInfo(m){
+  const sc=m.scale; const steps=m.semis.map((s,i)=>mod((m.semis[i+1]??12)-s,12)||12);
+  const rows=m.notes.map(n=>`<tr><td class="mono">${esc(degStr(n.deg))}</td><td>${esc(INTERVAL_PL[n.deg]||"")}</td><td><b>${esc(n.name)}</b></td><td class="mono">${n.semi}</td></tr>`).join("");
+  $("#info").innerHTML=`<h2>${esc(m.notes[0].name)} — ${esc(sc.name)} <span class="meta">(${esc(sc.en)})</span></h2>
+    <p class="meta" style="margin:0 0 8px">${esc(sc.desc)}</p>
+    <p style="margin:0 0 8px"><b>Dźwięki:</b> ${m.notes.map(n=>esc(n.name)).join(" – ")} &nbsp; <b>Kroki (półtony):</b> <span class="mono">${steps.join("-")}</span></p>
+    <table><thead><tr><th>Stopień</th><th>Interwał</th><th>Dźwięk</th><th>Półtony</th></tr></thead><tbody>${rows}</tbody></table>
+    <p class="small" style="margin:8px 0 0">Źródło: ${sc.src.map(([t,u])=>`<a href="${u}" target="_blank" rel="noopener">${esc(t)}</a>`).join(", ")}</p>`;
+}
+
+function tabText(seq, tuning, openNames, dup){
+  const rows=tuning.map((_,s)=>((dup[s]?openNames[s].toLowerCase():openNames[s]).padEnd(2," "))+"|-");
+  for(const x of seq){ const w=String(x.f).length; for(let s=0;s<tuning.length;s++) rows[s]+=(s===x.s?String(x.f):"-".repeat(w))+"--"; }
+  const out=rows.map(r=>r+"|");
+  return (state.flip?out:out.reverse()).join("\n");
+}
+
+function renderPosInfo(m,positions,pos,tuning,openNames,dup){
+  const box=$("#posInfo");
+  if(!positions.length){ box.innerHTML="<h2>Pozycje</h2><p class='meta'>Brak automatycznych pozycji dla tej skali.</p>"; return; }
+  if(!pos){
+    box.innerHTML=`<h2>Pozycje (${positions.length})</h2>
+      <p class="meta">Wybierz pozycję z listy u góry, żeby podświetlić ją na gryfie i zobaczyć tabulaturę. Wzory: ${esc(positions[0].kind)}. Każda pozycja zaczyna się od kolejnego stopnia skali na najniższej strunie; ta sama pozycja powtarza się 12 progów wyżej.</p>
+      <div class="row">${positions.map((p,i)=>`<button data-p="${i+1}">Pozycja ${i+1}</button>`).join("")}</div>`;
+    box.querySelectorAll("button[data-p]").forEach(b=>b.onclick=()=>{ state.pos=+b.dataset.p; render(); });
+    return;
+  }
+  const seq=ascendingSeq(pos.notes); const all=[...seq,...seq.slice(0,-1).reverse()];
+  box.innerHTML=`<h2>Pozycja ${state.pos} <span class="meta">— ${esc(pos.kind)}</span></h2>
+    <p class="meta" style="margin:0">Tabulatura: w górę i w dół (${seq.length} dźwięków, ${esc(pitchName(m,seq[0].midi))} → ${esc(pitchName(m,seq[seq.length-1].midi))}).</p>
+    <pre class="tab mono">${esc(tabText(all,tuning,openNames,dup))}</pre>
+    <div class="row" style="margin-top:8px"><button id="prevPos">← Poprzednia</button><button id="nextPos">Następna →</button><button id="allPos">Cały gryf</button></div>`;
+  $("#prevPos").onclick=()=>{ state.pos = state.pos>1?state.pos-1:positions.length; render(); };
+  $("#nextPos").onclick=()=>{ state.pos = state.pos<positions.length?state.pos+1:1; render(); };
+  $("#allPos").onclick=()=>{ state.pos=0; render(); };
+}
+
+function chordTones(m, rootIdx, ivs){ // nazwy dźwięków akordu z pisowni skali
+  const r=m.notes[rootIdx]; return [r.name,...ivs.map(iv=>m.notes[m.pcIdx.get(mod(r.pc+iv,12))].name)];
+}
+function renderChords(m){
+  const box=$("#chordInfo"); const n=m.notes.length; let html="";
+  if(n===7){
+    const rows=[];
+    for(let i=0;i<7;i++){
+      const r=m.notes[i]; const t=[2,4,6].map(o=>mod(m.notes[(i+o)%7].semi-r.semi,12));
+      const tq=chordQuality(t.slice(0,2),TRIADS), sq=chordQuality(t,FOURS);
+      const p=parseDeg(r.deg); let rn=ROMAN[p.n-1]; if(tq==="m"||tq==="°") rn=rn.toLowerCase();
+      rn=accStr(p.acc)+rn+(tq==="°"?"°":tq==="+"?"+":"");
+      rows.push(`<tr><td class="mono">${rn}</td>
+        <td><span class="chip" data-ch="${i}|${t.slice(0,2).join(",")}">${esc(r.name+(tq??"?"))}</span> <span class="small">${chordTones(m,i,t.slice(0,2)).join(" ")}</span></td>
+        <td><span class="chip" data-ch="${i}|${t.join(",")}">${esc(r.name+(sq??"?"))}</span> <span class="small">${chordTones(m,i,t).join(" ")}</span></td></tr>`);
+    }
+    html=`<h2>Akordy diatoniczne</h2><p class="meta" style="margin:0 0 6px">Trójdźwięki i czterodźwięki budowane tercjami z dźwięków skali. Kliknij akord, żeby go usłyszeć.</p>
+      <table><thead><tr><th>Stopień</th><th>Trójdźwięk</th><th>Akord septymowy</th></tr></thead><tbody>${rows.join("")}</tbody></table>`;
+  } else {
+    const tri=[], four=[];
+    m.notes.forEach((r,i)=>{
+      for(const c of TRIADS) if(c.iv.every(iv=>m.pcIdx.has(mod(r.pc+iv,12)))) tri.push({i,c});
+      for(const c of FOURS)  if(c.iv.every(iv=>m.pcIdx.has(mod(r.pc+iv,12)))) four.push({i,c});
+    });
+    const chip=({i,c})=>`<span class="chip" data-ch="${i}|${c.iv.join(",")}" title="${esc(chordTones(m,i,c.iv).join(" "))}">${esc(m.notes[i].name+c.q)}</span>`;
+    html=`<h2>Akordy w całości zawarte w skali</h2>
+      <p class="meta" style="margin:0 0 6px">Akordy, których wszystkie dźwięki należą do skali (najedź, by zobaczyć składniki; kliknij, by usłyszeć).</p>
+      <h3>Trójdźwięki</h3><div class="chords">${tri.map(chip).join("")||"<span class='meta'>brak</span>"}</div>
+      <h3>Czterodźwięki</h3><div class="chords">${four.map(chip).join("")||"<span class='meta'>brak</span>"}</div>`;
+  }
+  box.innerHTML=html;
+  box.querySelectorAll("[data-ch]").forEach(c=>c.onclick=()=>{
+    const [i,iv]=c.dataset.ch.split("|"); const r=m.notes[+i];
+    const base = 48 + r.pc - (r.pc>4?12:0); // okolice C3
+    const ivs=[0,...iv.split(",").map(Number)];
+    ivs.forEach((x,j)=>pluck(base+x, j*0.06, 2.2, 0.22));
+  });
+}
+
+/* ============ AUDIO ============ */
+let actx=null, timers=[];
+function audio(){ if(!actx) actx=new (window.AudioContext||window.webkitAudioContext)(); if(actx.state==="suspended") actx.resume(); return actx; }
+function pluck(midi, when=0, dur=1.5, vol=0.32){
+  const c=audio(), t=c.currentTime+when+0.01, f=freq(midi);
+  const o=c.createOscillator(); o.type="sawtooth"; o.frequency.value=f;
+  const o2=c.createOscillator(); o2.type="sine"; o2.frequency.value=f;
+  const filt=c.createBiquadFilter(); filt.type="lowpass"; filt.Q.value=1;
+  filt.frequency.setValueAtTime(Math.min(9000,f*14),t); filt.frequency.exponentialRampToValueAtTime(Math.max(180,f*2.5),t+dur*0.7);
+  const g=c.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(vol,t+0.006); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  const g2=c.createGain(); g2.gain.value=0.5;
+  o.connect(filt); o2.connect(g2); g2.connect(filt); filt.connect(g); g.connect(c.destination);
+  o.start(t); o2.start(t); o.stop(t+dur+0.05); o2.stop(t+dur+0.05);
+}
+function flash(key){
+  document.querySelectorAll(`.note[data-key="${key}"]`).forEach(n=>{ n.classList.add("flash"); setTimeout(()=>n.classList.remove("flash"),260); });
+}
+function stopAll(){ timers.forEach(clearTimeout); timers=[]; if(actx){ actx.close(); actx=null; } }
+function playCurrent(){
+  stopAll();
+  const {m,pos,tuning}=current; let seq;
+  const visible = midi => { const i=m.pcIdx.get(mod(midi,12)); return i!==undefined && !state.hidden.has(m.notes[i].deg); };
+  if(pos) seq=ascendingSeq(pos.notes).filter(x=>visible(x.midi));
+  else{
+    // cała skala w pełnym zakresie instrumentu: od najniższej pustej struny do najwyższego progu najwyższej struny
+    const lo=Math.min(...tuning), hi=Math.max(...tuning)+state.frets;
+    seq=[]; let prevF=0;
+    for(let midi=lo; midi<=hi; midi++){
+      if(!visible(midi)) continue;
+      let best=null;
+      for(let s=0;s<tuning.length;s++){
+        const f=midi-tuning[s]; if(f<0||f>state.frets) continue;
+        // palcowanie: jak najmniejszy przeskok po gryfie, przy remisie niższa struna
+        const cost=Math.abs(f-prevF)+(f>prevF+4?5:0);
+        if(!best||cost<best.cost) best={s,f,midi,cost};
+      }
+      if(best){ seq.push(best); prevF=best.f; }
+    }
+  }
+  if(!seq.length) return;
+  const all=[...seq,...seq.slice(0,-1).reverse()]; const dt=0.28;
+  all.forEach((x,i)=>{ pluck(x.midi,i*dt,0.9); timers.push(setTimeout(()=>flash(`${x.s}:${x.f}`),i*dt*1000)); });
+}
+
+/* ============ PRESETY ============ */
+const LS_PRESETS="gryf-skale:presets";
+let presets=[];
+try{ presets=JSON.parse(localStorage.getItem(LS_PRESETS)||"[]").filter(p=>p&&typeof p.name==="string"&&typeof p.q==="string"); }catch(e){ presets=[]; }
+function savePresets(){ try{ localStorage.setItem(LS_PRESETS,JSON.stringify(presets)); }catch(e){} }
+function syncControls(){
+  $("#inst").value=state.inst; $("#root").value=state.root; $("#scale").value=state.scale;
+  $("#label").value=state.label; $("#spell").value=state.spell; $("#frets").value=state.frets;
+  for(const k of BOOL_KEYS) $("#"+k).checked=state[k];
+}
+function applyPreset(p){ readParams(p.q); syncControls(); render(); }
+function renderPresets(){
+  const box=$("#pchips"); box.innerHTML="";
+  if(!presets.length){
+    const s=document.createElement("span"); s.className="small";
+    s.textContent="Brak presetów. Ustaw instrument, skalę i pozycję, potem dotknij „Zapisz bieżące”.";
+    box.appendChild(s); return;
+  }
+  const cur=stateQuery();
+  presets.forEach(p=>{
+    const c=document.createElement("span"); c.className="chip"+(p.q===cur?" active":"");
+    const t=document.createElement("span"); t.textContent=p.name; t.onclick=()=>applyPreset(p);
+    const d=document.createElement("button"); d.className="del"; d.textContent="×"; d.title="Usuń preset"; d.setAttribute("aria-label","Usuń preset "+p.name);
+    d.onclick=e=>{ e.stopPropagation(); if(confirm(`Usunąć preset „${p.name}”?`)){ presets=presets.filter(x=>x!==p); savePresets(); renderPresets(); } };
+    c.append(t,d); box.appendChild(c);
+  });
+}
+function initPresets(){
+  $("#savePreset").onclick=()=>{
+    const def=`${current.m.notes[0].name} ${SCALE_BY_ID[state.scale].name.replace(/\s*\(.*\)/,"").toLowerCase()}${state.pos?`, poz. ${state.pos}`:""}`;
+    const name=prompt("Nazwa presetu",def); if(name===null) return;
+    presets.push({name:name.trim().slice(0,40)||def,q:stateQuery()}); savePresets(); renderPresets();
+  };
+}
+
+/* ============ START ============ */
+try{ const sv=localStorage.getItem(LS_STATE); if(sv) readParams(sv); }catch(e){}
+readHash(); initControls(); initPresets(); render();
+if("serviceWorker" in navigator) window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+</script>
+</body>
+</html>
