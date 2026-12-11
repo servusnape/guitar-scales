@@ -1,7 +1,7 @@
 {
-  "name": "Gryf ze skalami",
-  "short_name": "Gryf",
-  "description": "Skale i pentatoniki na gryfie gitary i basu",
+  "name": "Skale gitarowe",
+  "short_name": "Skale gitarowe",
+  "description": "Skale na gryfie gitary i basu",
   "lang": "pl",
   "start_url": "./",
   "scope": "./",
